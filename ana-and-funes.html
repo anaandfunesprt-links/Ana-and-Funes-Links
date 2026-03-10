@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ana.and.funes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Cinzel:wght@400;500&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --stone-dark:   #2a2620;
+      --stone-mid:    #4a433a;
+      --stone-light:  #8a7d6e;
+      --stone-pale:   #c4b8a8;
+      --moss-deep:    #1e2b1a;
+      --moss-mid:     #2d3d26;
+      --moss-light:   #4a5e3a;
+      --forest-grey:  #2e3530;
+      --fog:          #b8c4b2;
+      --parchment:    #e8e0d0;
+      --ink:          #1a1814;
+      --gold-dim:     #8a7340;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--stone-dark);
+      color: var(--parchment);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      overflow-x: hidden;
+    }
+
+    /* Grain texture overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.06'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 100;
+      opacity: 0.4;
+    }
+
+    /* Atmospheric background */
+    .bg-atmosphere {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 80%, rgba(30,43,26,0.7) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 85% 20%, rgba(46,53,48,0.5) 0%, transparent 55%),
+        radial-gradient(ellipse 100% 50% at 50% 100%, rgba(26,24,20,0.9) 0%, transparent 50%),
+        linear-gradient(160deg, var(--stone-dark) 0%, #1e2218 40%, var(--moss-deep) 70%, var(--stone-dark) 100%);
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 4rem 1.5rem 5rem;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 3.5rem;
+      opacity: 0;
+      animation: fadeUp 1.2s ease forwards;
+      animation-delay: 0.2s;
+    }
+
+    .ornament {
+      font-family: 'Cinzel', serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.4em;
+      color: var(--gold-dim);
+      text-transform: uppercase;
+      margin-bottom: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+    }
+
+    .ornament::before,
+    .ornament::after {
+      content: '';
+      display: block;
+      width: 40px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-dim));
+    }
+    .ornament::after {
+      background: linear-gradient(90deg, var(--gold-dim), transparent);
+    }
+
+    .name {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.6rem, 6vw, 2.4rem);
+      font-weight: 400;
+      letter-spacing: 0.15em;
+      color: var(--parchment);
+      line-height: 1;
+      margin-bottom: 1rem;
+    }
+
+    .name span {
+      color: var(--stone-pale);
+      font-weight: 300;
+    }
+
+    .tagline {
+      font-family: 'IM Fell English', serif;
+      font-style: italic;
+      font-size: 0.95rem;
+      color: var(--fog);
+      letter-spacing: 0.03em;
+      line-height: 1.6;
+      max-width: 320px;
+      margin: 0 auto;
+    }
+
+    /* Divider */
+    .divider {
+      width: 100%;
+      margin: 0 0 2.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      opacity: 0;
+      animation: fadeUp 1s ease forwards;
+      animation-delay: 0.5s;
+    }
+
+    .divider-line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--stone-mid), transparent);
+    }
+
+    .divider-glyph {
+      font-family: 'Cinzel', serif;
+      font-size: 0.55rem;
+      color: var(--stone-light);
+      letter-spacing: 0.3em;
+    }
+
+    /* Section labels */
+    .section-label {
+      font-family: 'Cinzel', serif;
+      font-size: 0.5rem;
+      letter-spacing: 0.5em;
+      text-transform: uppercase;
+      color: var(--stone-light);
+      margin-bottom: 0.8rem;
+      padding-left: 0.05em;
+    }
+
+    /* Link groups */
+    .link-group {
+      width: 100%;
+      margin-bottom: 2rem;
+      opacity: 0;
+      animation: fadeUp 0.9s ease forwards;
+    }
+
+    .link-group:nth-child(1) { animation-delay: 0.6s; }
+    .link-group:nth-child(2) { animation-delay: 0.8s; }
+    .link-group:nth-child(3) { animation-delay: 1.0s; }
+    .link-group:nth-child(4) { animation-delay: 1.2s; }
+
+    /* Individual links */
+    .link-item {
+      display: flex;
+      align-items: center;
+      text-decoration: none;
+      padding: 0.85rem 1.2rem;
+      margin-bottom: 0.5rem;
+      border: 1px solid rgba(138, 125, 110, 0.18);
+      background: rgba(42, 38, 32, 0.5);
+      backdrop-filter: blur(4px);
+      transition: all 0.35s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .link-item::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(74, 94, 58, 0.12), rgba(138, 125, 110, 0.06));
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .link-item::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(180deg, var(--moss-light), var(--gold-dim));
+      transform: scaleY(0);
+      transition: transform 0.35s ease;
+      transform-origin: bottom;
+    }
+
+    .link-item:hover {
+      border-color: rgba(138, 125, 110, 0.4);
+      background: rgba(46, 53, 48, 0.6);
+      transform: translateX(3px);
+    }
+
+    .link-item:hover::before { opacity: 1; }
+    .link-item:hover::after { transform: scaleY(1); }
+
+    .link-icon {
+      font-size: 1rem;
+      margin-right: 1rem;
+      width: 1.2rem;
+      text-align: center;
+      flex-shrink: 0;
+      filter: grayscale(0.3);
+      transition: filter 0.3s ease;
+    }
+
+    .link-item:hover .link-icon { filter: grayscale(0); }
+
+    .link-text {
+      flex: 1;
+    }
+
+    .link-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem;
+      font-weight: 400;
+      color: var(--parchment);
+      display: block;
+      letter-spacing: 0.02em;
+    }
+
+    .link-desc {
+      font-family: 'IM Fell English', serif;
+      font-style: italic;
+      font-size: 0.75rem;
+      color: var(--stone-pale);
+      opacity: 0.75;
+      display: block;
+      margin-top: 0.1rem;
+    }
+
+    .link-arrow {
+      color: var(--stone-light);
+      font-size: 0.7rem;
+      opacity: 0;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      transform: translateX(-4px);
+    }
+
+    .link-item:hover .link-arrow {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 2rem;
+      text-align: center;
+      opacity: 0;
+      animation: fadeUp 0.9s ease forwards;
+      animation-delay: 1.5s;
+    }
+
+    .footer-text {
+      font-family: 'IM Fell English', serif;
+      font-style: italic;
+      font-size: 0.7rem;
+      color: var(--stone-mid);
+      letter-spacing: 0.05em;
+    }
+
+    /* Animations */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Mobile refinements */
+    @media (max-width: 400px) {
+      .container { padding: 3rem 1rem 4rem; }
+      .link-item { padding: 0.75rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="bg-atmosphere"></div>
+
+<div class="container">
+
+  <header class="header">
+    <div class="ornament">Portugal medieval</div>
+    <h1 class="name">ana<span>.</span>and<span>.</span>funes</h1>
+    <p class="tagline">fotografia e escrita sobre o que o tempo quase apagou</p>
+  </header>
+
+  <div class="divider">
+    <div class="divider-line"></div>
+    <div class="divider-glyph">✦</div>
+    <div class="divider-line"></div>
+  </div>
+
+  <!-- VEMOS -->
+  <div class="link-group">
+    <div class="section-label">vemos</div>
+
+    <a href="https://www.instagram.com/ana.and.funes" class="link-item" target="_blank" rel="noopener">
+      <span class="link-icon">📷</span>
+      <span class="link-text">
+        <span class="link-name">Instagram</span>
+        <span class="link-desc">pedra, musgo e luz</span>
+      </span>
+      <span class="link-arrow">→</span>
+    </a>
+
+    <a href="#" class="link-item" target="_blank" rel="noopener">
+      <span class="link-icon">🌿</span>
+      <span class="link-text">
+        <span class="link-name">Flickr</span>
+        <span class="link-desc">arquivo fotográfico completo</span>
+      </span>
+      <span class="link-arrow">→</span>
+    </a>
+
+    <a href="#" class="link-item" target="_blank" rel="noopener">
+      <span class="link-icon">🗂</span>
+      <span class="link-text">
+        <span class="link-name">Pinterest</span>
+        <span class="link-desc">referências e curadoria visual</span>
+      </span>
+      <span class="link-arrow">→</span>
+    </a>
+  </div>
+
+  <!-- LEMOS -->
+  <div class="link-group">
+    <div class="section-label">lemos</div>
+
+    <a href="#" class="link-item" target="_blank" rel="noopener">
+      <span class="link-icon">📖</span>
+      <span class="link-text">
+        <span class="link-name">Goodreads</span>
+        <span class="link-desc">leituras com opinião</span>
+      </span>
+      <span class="link-arrow">→</span>
+    </a>
+  </div>
+
+  <!-- ESCREVEMOS -->
+  <div class="link-group">
+    <div class="section-label">escrevemos</div>
+
+    <a href="#" class="link-item" target="_blank" rel="noopener">
+      <span class="link-icon">✍</span>
+      <span class="link-text">
+        <span class="link-name">Amazon</span>
+        <span class="link-desc">crónicas e ensaios</span>
+      </span>
+      <span class="link-arrow">→</span>
+    </a>
+  </div>
+
+  <!-- ESTAMOS -->
+  <div class="link-group">
+    <div class="section-label">estamos</div>
+
+    <a href="#" class="link-item" target="_blank" rel="noopener">
+      <span class="link-icon">💬</span>
+      <span class="link-text">
+        <span class="link-name">Facebook</span>
+        <span class="link-desc">conversas e partilha</span>
+      </span>
+      <span class="link-arrow">→</span>
+    </a>
+  </div>
+
+  <footer class="footer">
+    <p class="footer-text">descobrir o que o tempo quase apagou</p>
+  </footer>
+
+</div>
+
+</body>
+</html>
